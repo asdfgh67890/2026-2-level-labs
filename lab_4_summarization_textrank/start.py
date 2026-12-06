@@ -9,6 +9,7 @@ from lab_4_summarization_textrank.main import (
     SentenceEncoder,
 )
 
+
 def main() -> None:
     """
     Launches an implementation.
