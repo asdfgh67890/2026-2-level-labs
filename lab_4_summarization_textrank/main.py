@@ -45,6 +45,12 @@ class Sentence:
             text (str): Text of the sentence.
             position (int): Position of the sentence in the text.
         """
+        if not isinstance(text, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        if not isinstance(position, int) or isinstance(position, bool):
+            raise IncorrectArgumentError("Incorrect input value")
+
         self._text = text
         self._position = position
         self._preprocessed: PreprocessedSentence = ()
@@ -62,7 +68,7 @@ class Sentence:
               otherwise False.
         """
         if not isinstance(other, Sentence):
-            return False
+            raise IncorrectArgumentError("Incorrect input value")
 
         return self._text == other._text and self._position == other._position
 
@@ -170,6 +176,18 @@ class SentencePreprocessor:
             stop_words (Sequence[str]): Insignificant words to remove from tokens.
             punctuation (Sequence[str]): Punctuation symbols to remove during text cleaning.
         """
+        if not isinstance(stop_words, Sequence) or isinstance(stop_words, str):
+            raise IncorrectArgumentError("Incorrect input value")
+        for word in stop_words:
+            if not isinstance(word, str):
+                raise IncorrectArgumentError("Incorrect input value")
+
+        if not isinstance(punctuation, Sequence) or isinstance(punctuation, str):
+            raise IncorrectArgumentError("Incorrect input value")
+        for symbol in punctuation:
+            if not isinstance(symbol, str):
+                raise IncorrectArgumentError("Incorrect input value")
+
         self._stop_words = stop_words
         self._punctuation = punctuation
 
@@ -196,6 +214,9 @@ class SentencePreprocessor:
         Returns:
             tuple[str, ...]: Clean lowercase tokens.
         """
+        if not isinstance(text, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
         text = text.lower()
 
         for symbol in self._punctuation:
@@ -210,6 +231,13 @@ class SentencePreprocessor:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to preprocess.
         """
+        if not isinstance(sentences, Sequence) or isinstance(sentences, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        for sentence in sentences:
+            if not isinstance(sentence, Sentence):
+                raise IncorrectArgumentError("Incorrect input value")
+
         for sentence in sentences:
             text = sentence.get_text()
             preprocessed = self.preprocess_text(text)
@@ -225,6 +253,13 @@ class SentencePreprocessor:
         Returns:
             tuple[str, ...]: Sequence of tokens without stop words.
         """
+        if not isinstance(tokens, Sequence) or isinstance(tokens, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        for token in tokens:
+            if not isinstance(token, str):
+                raise IncorrectArgumentError("Incorrect input value")
+
         clean_tokens = []
         for token in tokens:
             if token not in self._stop_words:
@@ -241,6 +276,9 @@ class SentencePreprocessor:
         Returns:
             tuple[Sentence, ...]: Sequence of sentences extracted from the text.
         """
+        if not isinstance(text, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
         text = " ".join(text.split())
 
         if not text:
@@ -284,6 +322,9 @@ class SentencePreprocessor:
         Returns:
             tuple[Sentence, ...]: Sequence of preprocessed sentences extracted from the text.
         """
+        if not isinstance(text, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
         sentences = self._split_by_sentence(text)
         self._preprocess_sentences(sentences)
         return sentences
@@ -298,6 +339,9 @@ class SentencePreprocessor:
         Returns:
             tuple[str, ...]: Clean lowercase tokens without stop words.
         """
+        if not isinstance(text, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
         tokens = self._clean_and_tokenize(text)
         clean_tokens = self._remove_stop_words(tokens)
         return clean_tokens
@@ -337,6 +381,13 @@ class SentenceEncoder:
         Args:
             tokens (Sequence[str]): Sequence of string tokens.
         """
+        if not isinstance(tokens, Sequence) or isinstance(tokens, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        for token in tokens:
+            if not isinstance(token, str):
+                raise IncorrectArgumentError("Incorrect input value")
+
         for token in tokens:
             if token not in self._word2id:
                 self.last += 1
@@ -350,13 +401,17 @@ class SentenceEncoder:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to encode.
         """
+        if not isinstance(sentences, Sequence) or isinstance(sentences, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        for sentence in sentences:
+            if not isinstance(sentence, Sentence):
+                raise IncorrectArgumentError("Incorrect input value")
+
         for sentence in sentences:
             preprocessed = sentence.get_preprocessed()
-
             self._learn_indices(preprocessed)
-
             encoded = tuple(self._word2id[token] for token in preprocessed)
-
             sentence.set_encoded(encoded)
 
 
