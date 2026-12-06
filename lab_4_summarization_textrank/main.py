@@ -317,6 +317,9 @@ class SentenceEncoder:
         """
         Initializes the sentence encoder.
         """
+        self._word2id: dict[str, int] = {}
+        self._id2word: dict[int, str] = {}
+        self.last = 999
 
     def __str__(self) -> str:
         """
@@ -325,6 +328,7 @@ class SentenceEncoder:
         Returns:
             str: String representation of the encoder.
         """
+        return f"SentenceEncoder(vocabulary_size={len(self._word2id)})"
 
     def _learn_indices(self, tokens: Sequence[str]) -> None:
         """
@@ -333,6 +337,11 @@ class SentenceEncoder:
         Args:
             tokens (Sequence[str]): Sequence of string tokens.
         """
+        for token in tokens:
+            if token not in self._word2id:
+                self.last += 1
+                self._word2id[token] = self.last
+                self._id2word[self.last] = token
 
     def encode_sentences(self, sentences: Sequence[Sentence]) -> None:
         """
@@ -341,6 +350,14 @@ class SentenceEncoder:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to encode.
         """
+        for sentence in sentences:
+            preprocessed = sentence.get_preprocessed()
+
+            self._learn_indices(preprocessed)
+
+            encoded = tuple(self._word2id[token] for token in preprocessed)
+
+            sentence.set_encoded(encoded)
 
 
 def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
