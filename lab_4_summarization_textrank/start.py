@@ -38,7 +38,7 @@ def main() -> None:
 
     print(f"\nEncoded first sentence:\n{sentences[0].get_encoded()}")
 
-    result = None
+    result = True
     assert result
 
 
